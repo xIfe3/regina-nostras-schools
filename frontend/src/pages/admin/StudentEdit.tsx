@@ -43,25 +43,9 @@ interface Student {
     };
   };
   parentGuardianInfo?: {
-    father?: {
-      name: string;
-      occupation: string;
-      phoneNumber: string;
-      email?: string;
-    };
-    mother?: {
-      name: string;
-      occupation: string;
-      phoneNumber: string;
-      email?: string;
-    };
-    guardian?: {
-      name: string;
-      relationship: string;
-      occupation: string;
-      phoneNumber: string;
-      email?: string;
-    };
+    father?: ParentContact;
+    mother?: ParentContact;
+    guardian?: ParentContact;
   };
   academicInfo: {
     currentClass: string;
@@ -81,6 +65,16 @@ interface Student {
     };
   };
 }
+
+interface ParentContact {
+  name: string;
+  occupation: string;
+  phoneNumber: string;
+  email?: string;
+  relationship?: string;
+}
+
+type ParentContactKind = "father" | "mother" | "guardian";
 
 const StudentEdit: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -205,9 +199,29 @@ const StudentEdit: React.FC = () => {
         },
       });
 
-      console.log("Student updated successfully:", response);
-
-      toast.success("Student updated successfully");
+      const parentAccount = response.data?.parentAccount;
+      if (response.data?.parentAccountError) {
+        toast(
+          response.data.parentAccountError,
+          { icon: "⚠️", duration: 7000 }
+        );
+      } else if (parentAccount?.status === "email_in_use") {
+        toast.error(
+          `Student saved, but parent access was not linked: ${parentAccount.message}`
+        );
+      } else if (parentAccount?.emailSent === false) {
+        toast(
+          "Student saved. Parent access is linked, but the email could not be sent. Use Parent Portal Access to share credentials.",
+          { icon: "⚠️", duration: 7000 }
+        );
+      } else if (
+        parentAccount?.status === "created" ||
+        parentAccount?.status === "linked"
+      ) {
+        toast.success(parentAccount.message || "Student and parent access updated");
+      } else {
+        toast.success("Student updated successfully");
+      }
       navigate(`/admin/students/${id}`);
     } catch (error) {
       console.error("Error updating student:", error);
@@ -255,6 +269,27 @@ const StudentEdit: React.FC = () => {
           ...prev.contactInfo,
           address: {
             ...prev.contactInfo.address,
+            [field]: value,
+          },
+        },
+      };
+    });
+  };
+
+  const updateParentContact = (
+    contact: ParentContactKind,
+    field: keyof ParentContact,
+    value: string
+  ) => {
+    setStudent((prev) => {
+      if (!prev) return prev;
+
+      return {
+        ...prev,
+        parentGuardianInfo: {
+          ...prev.parentGuardianInfo,
+          [contact]: {
+            ...prev.parentGuardianInfo?.[contact],
             [field]: value,
           },
         },
@@ -784,46 +819,135 @@ const StudentEdit: React.FC = () => {
                 Parent/Guardian Information
               </h3>
               <p className="text-sm text-gray-600 mb-4">
-                Note: Parent/Guardian information editing will be available in a
-                future update. For now, contact the administrator to update this
-                information.
+                Add a parent or guardian email to create or link their portal
+                access when you save. A guardian email is used before the
+                father or mother email.
               </p>
-
-              {/* Display current parent info if available */}
-              {student.parentGuardianInfo && (
-                <div className="space-y-4">
-                  {student.parentGuardianInfo.father && (
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-gray-900 mb-2">Father</h4>
-                      <p className="text-sm text-gray-600">
-                        {student.parentGuardianInfo.father.name} -{" "}
-                        {student.parentGuardianInfo.father.phoneNumber}
-                      </p>
-                    </div>
-                  )}
-                  {student.parentGuardianInfo.mother && (
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-gray-900 mb-2">Mother</h4>
-                      <p className="text-sm text-gray-600">
-                        {student.parentGuardianInfo.mother.name} -{" "}
-                        {student.parentGuardianInfo.mother.phoneNumber}
-                      </p>
-                    </div>
-                  )}
-                  {student.parentGuardianInfo.guardian && (
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-gray-900 mb-2">
-                        Guardian
-                      </h4>
-                      <p className="text-sm text-gray-600">
-                        {student.parentGuardianInfo.guardian.name} (
-                        {student.parentGuardianInfo.guardian.relationship}) -{" "}
-                        {student.parentGuardianInfo.guardian.phoneNumber}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
+              <div className="space-y-5">
+                {(
+                  [
+                    { key: "father", label: "Father" },
+                    { key: "mother", label: "Mother" },
+                    { key: "guardian", label: "Guardian" },
+                  ] as const
+                ).map(({ key, label }) => {
+                  const contact = student.parentGuardianInfo?.[key];
+                  return (
+                    <fieldset
+                      key={key}
+                      className="rounded-lg border border-gray-200 p-4"
+                    >
+                      <legend className="px-1 font-medium text-gray-900">
+                        {label}
+                      </legend>
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor={`${key}-name`}
+                            className="block text-sm font-medium text-gray-700 mb-1"
+                          >
+                            Name
+                          </label>
+                          <input
+                            id={`${key}-name`}
+                            type="text"
+                            value={contact?.name || ""}
+                            onChange={(e) =>
+                              updateParentContact(key, "name", e.target.value)
+                            }
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                          />
+                        </div>
+                        {key === "guardian" && (
+                          <div>
+                            <label
+                              htmlFor="guardian-relationship"
+                              className="block text-sm font-medium text-gray-700 mb-1"
+                            >
+                              Relationship
+                            </label>
+                            <input
+                              id="guardian-relationship"
+                              type="text"
+                              value={
+                                student.parentGuardianInfo?.guardian
+                                  ?.relationship || ""
+                              }
+                              onChange={(e) =>
+                                updateParentContact(
+                                  "guardian",
+                                  "relationship",
+                                  e.target.value
+                                )
+                              }
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                            />
+                          </div>
+                        )}
+                        <div>
+                          <label
+                            htmlFor={`${key}-occupation`}
+                            className="block text-sm font-medium text-gray-700 mb-1"
+                          >
+                            Occupation
+                          </label>
+                          <input
+                            id={`${key}-occupation`}
+                            type="text"
+                            value={contact?.occupation || ""}
+                            onChange={(e) =>
+                              updateParentContact(
+                                key,
+                                "occupation",
+                                e.target.value
+                              )
+                            }
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor={`${key}-phone`}
+                            className="block text-sm font-medium text-gray-700 mb-1"
+                          >
+                            Phone number
+                          </label>
+                          <input
+                            id={`${key}-phone`}
+                            type="tel"
+                            value={contact?.phoneNumber || ""}
+                            onChange={(e) =>
+                              updateParentContact(
+                                key,
+                                "phoneNumber",
+                                e.target.value
+                              )
+                            }
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor={`${key}-email`}
+                            className="block text-sm font-medium text-gray-700 mb-1"
+                          >
+                            Email (parent portal login)
+                          </label>
+                          <input
+                            id={`${key}-email`}
+                            type="email"
+                            value={contact?.email || ""}
+                            onChange={(e) =>
+                              updateParentContact(key, "email", e.target.value)
+                            }
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                          />
+                        </div>
+                      </div>
+                    </fieldset>
+                  );
+                })}
+              </div>
             </motion.div>
 
             {/* Action Buttons */}

@@ -12,6 +12,7 @@ interface AuthContextType {
   loading: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<void>;
+  acceptSession: (token: string, user: User) => void;
   logout: () => void;
   refreshAuth: () => Promise<void>;
   clearError: () => void;
@@ -204,6 +205,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
+  const acceptSession = (token: string, userData: User) => {
+    localStorage.setItem("auth_token", token);
+    localStorage.setItem("user_data", JSON.stringify(userData));
+    setUser(userData);
+    setError(null);
+  };
+
   /**
    * Refresh authentication data from server
    * Useful for keeping user data in sync
@@ -244,6 +252,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     loading,
     error,
     login,
+    acceptSession,
     logout,
     refreshAuth,
     clearError,

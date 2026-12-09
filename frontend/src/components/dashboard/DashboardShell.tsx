@@ -1,8 +1,17 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ExternalLink, LogOut, Menu, X } from "lucide-react";
+import {
+  BookOpen,
+  ExternalLink,
+  LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import DashboardWalkthrough from "./DashboardWalkthrough";
 
 export interface NavItem {
   name: string;
@@ -18,6 +27,7 @@ export interface NavSection {
 }
 
 interface DashboardShellProps {
+  portalType: "admin" | "student" | "parent";
   portalName: string; // e.g. "Admin Portal"
   sections: NavSection[];
   userName: string;
@@ -41,6 +51,7 @@ const initials = (name: string) =>
  * navy sidebar with grouped navigation, white top bar with the page title.
  */
 const DashboardShell: React.FC<DashboardShellProps> = ({
+  portalType,
   portalName,
   sections,
   userName,
@@ -50,6 +61,8 @@ const DashboardShell: React.FC<DashboardShellProps> = ({
   children,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [walkthroughOpen, setWalkthroughOpen] = useState(false);
   const location = useLocation();
 
   // Close the mobile menu on navigation
@@ -68,26 +81,37 @@ const DashboardShell: React.FC<DashboardShellProps> = ({
 
   const activeItem = allItems.find((i) => i.href === activeHref);
 
-  const sidebar = (
+  const sidebar = (collapsed: boolean) => (
     <div className="flex h-full flex-col bg-[#0A2F66] text-white">
       {/* Brand */}
-      <div className="flex items-center gap-3 px-5 h-16 border-b border-white/10 flex-shrink-0">
+      <div
+        className={`flex h-16 flex-shrink-0 items-center border-b border-white/10 ${
+          collapsed ? "justify-center px-2" : "gap-3 px-5"
+        }`}
+        title={collapsed ? portalName : undefined}
+      >
         <div className="h-10 w-10 rounded-lg bg-white flex items-center justify-center overflow-hidden flex-shrink-0">
           <img src="/images/logo.png" alt="Regina Nostra Schools" className="h-8 w-8 object-contain" />
         </div>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold leading-tight truncate">Regina Nostra Schools</p>
-          <p className="text-[11px] uppercase tracking-wider text-[#C4A356] font-medium">
-            {portalName}
-          </p>
-        </div>
+        {!collapsed && (
+          <div className="min-w-0">
+            <p className="text-sm font-semibold leading-tight truncate">Regina Nostra Schools</p>
+            <p className="text-[11px] uppercase tracking-wider text-[#C4A356] font-medium">
+              {portalName}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+      <nav
+        className={`sidebar-scrollbar-hidden flex-1 overflow-y-auto py-4 space-y-6 ${
+          collapsed ? "px-2" : "px-3"
+        }`}
+      >
         {sections.map((section, si) => (
           <div key={si}>
-            {section.title && (
+            {section.title && !collapsed && (
               <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">
                 {section.title}
               </p>
@@ -100,7 +124,17 @@ const DashboardShell: React.FC<DashboardShellProps> = ({
                     <Link
                       to={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`group relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                      aria-label={
+                        item.badge && item.badge > 0
+                          ? `${item.name}, ${item.badge} pending`
+                          : item.name
+                      }
+                      title={collapsed ? item.name : undefined}
+                      className={`group relative flex items-center rounded-md py-2 text-sm font-medium transition-colors ${
+                        collapsed
+                          ? "justify-center px-2"
+                          : "gap-3 px-3"
+                      } ${
                         active
                           ? "bg-white/10 text-white"
                           : "text-white/70 hover:bg-white/5 hover:text-white"
@@ -114,11 +148,17 @@ const DashboardShell: React.FC<DashboardShellProps> = ({
                           active ? "text-[#C4A356]" : "text-white/50 group-hover:text-white/80"
                         }`}
                       />
-                      <span className="flex-1 truncate">{item.name}</span>
+                      <span className={collapsed ? "sr-only" : "flex-1 truncate"}>
+                        {item.name}
+                      </span>
                       {!!item.badge && item.badge > 0 && (
-                        <span className="ml-auto inline-flex min-w-[1.25rem] justify-center rounded-full bg-[#C4A356] px-1.5 py-0.5 text-[11px] font-semibold text-[#0A2F66]">
-                          {item.badge > 99 ? "99+" : item.badge}
-                        </span>
+                        collapsed ? (
+                          <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[#C4A356]" />
+                        ) : (
+                          <span className="ml-auto inline-flex min-w-[1.25rem] justify-center rounded-full bg-[#C4A356] px-1.5 py-0.5 text-[11px] font-semibold text-[#0A2F66]">
+                            {item.badge > 99 ? "99+" : item.badge}
+                          </span>
+                        )
                       )}
                     </Link>
                   </li>
@@ -130,29 +170,42 @@ const DashboardShell: React.FC<DashboardShellProps> = ({
       </nav>
 
       {/* Footer */}
-      <div className="border-t border-white/10 p-3 flex-shrink-0 space-y-1">
+      <div
+        className={`flex flex-shrink-0 flex-col space-y-1 border-t border-white/10 ${
+          collapsed ? "p-2" : "p-3"
+        }`}
+      >
         <a
           href="/"
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-white/60 hover:bg-white/5 hover:text-white"
+          title={collapsed ? "View school website" : undefined}
+          className={`flex items-center rounded-md py-2 text-sm text-white/60 hover:bg-white/5 hover:text-white ${
+            collapsed ? "justify-center px-2" : "gap-3 px-3"
+          }`}
         >
           <ExternalLink className="h-4 w-4" />
-          View school website
+          {!collapsed && <span>View school website</span>}
         </a>
-        <div className="flex items-center gap-3 rounded-md px-3 py-2">
+        <div
+          className={`flex items-center rounded-md py-2 ${
+            collapsed ? "flex-col gap-2 px-1" : "gap-3 px-3"
+          }`}
+        >
           <div className="h-9 w-9 rounded-full bg-[#C4A356] text-[#0A2F66] flex items-center justify-center text-sm font-semibold flex-shrink-0">
             {initials(userName)}
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium truncate">{userName}</p>
-            {userSubtitle && (
-              <p className="text-xs text-white/50 truncate">{userSubtitle}</p>
-            )}
-          </div>
+          {!collapsed && (
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium truncate">{userName}</p>
+              {userSubtitle && (
+                <p className="text-xs text-white/50 truncate">{userSubtitle}</p>
+              )}
+            </div>
+          )}
           <button
             onClick={onLogout}
-            className="p-2 rounded-md text-white/60 hover:text-white hover:bg-white/10"
+            className="rounded-md p-2 text-white/60 hover:bg-white/10 hover:text-white"
             title="Log out"
             aria-label="Log out"
           >
@@ -166,8 +219,18 @@ const DashboardShell: React.FC<DashboardShellProps> = ({
   return (
     <div className="h-screen flex overflow-hidden bg-slate-50">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-shrink-0">
-        <div className="w-64">{sidebar}</div>
+      <aside
+        className={`hidden flex-shrink-0 transition-[width] duration-200 lg:flex ${
+          sidebarCollapsed ? "lg:w-[4.5rem]" : "lg:w-64"
+        }`}
+      >
+        <div
+          className={`h-full transition-[width] duration-200 ${
+            sidebarCollapsed ? "w-[4.5rem]" : "w-64"
+          }`}
+        >
+          {sidebar(sidebarCollapsed)}
+        </div>
       </aside>
 
       {/* Mobile sidebar */}
@@ -188,7 +251,7 @@ const DashboardShell: React.FC<DashboardShellProps> = ({
               transition={{ type: "tween", duration: 0.2 }}
               className="relative w-72 max-w-[85%]"
             >
-              {sidebar}
+              {sidebar(false)}
               <button
                 onClick={() => setMobileOpen(false)}
                 className="absolute top-4 -right-12 p-2 rounded-full text-white"
@@ -211,18 +274,50 @@ const DashboardShell: React.FC<DashboardShellProps> = ({
           >
             <Menu className="h-5 w-5" />
           </button>
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+            className="hidden rounded-md p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 lg:inline-flex"
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-pressed={sidebarCollapsed}
+            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen className="h-5 w-5" />
+            ) : (
+              <PanelLeftClose className="h-5 w-5" />
+            )}
+          </button>
           <div className="min-w-0 flex-1">
             <h1 className="text-base sm:text-lg font-semibold text-slate-900 truncate">
               {activeItem?.name || portalName}
             </h1>
           </div>
           {topBarRight && <div className="flex items-center gap-3">{topBarRight}</div>}
+          <button
+            type="button"
+            onClick={() => setWalkthroughOpen(true)}
+            className="inline-flex flex-shrink-0 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-blue-200 hover:bg-blue-50 hover:text-[#0C4A9F]"
+            aria-label="Open tips and portal walkthrough"
+            title="Tips and walkthrough"
+          >
+            <BookOpen className="h-4 w-4" />
+            <span className="hidden sm:inline">Tips &amp; walkthrough</span>
+            <span className="sm:hidden">Tips</span>
+          </button>
         </header>
 
         <main className="flex-1 overflow-y-auto focus:outline-none">
           <div className="py-6">{children}</div>
         </main>
       </div>
+      {walkthroughOpen && (
+        <DashboardWalkthrough
+          portal={portalType}
+          pathname={location.pathname}
+          onClose={() => setWalkthroughOpen(false)}
+        />
+      )}
     </div>
   );
 };

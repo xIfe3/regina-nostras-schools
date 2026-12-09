@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { motion } from "framer-motion";
-import { ArrowLeft, Save, Upload, X } from "lucide-react";
+import { ArrowLeft, ImagePlus, Save, UserRound, X } from "lucide-react";
 import api from "../../services/api";
 import toast from "react-hot-toast";
 
@@ -34,6 +33,9 @@ const studentSchema = z.object({
 });
 
 type StudentForm = z.infer<typeof studentSchema>;
+
+const fieldClass =
+  "block w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 transition-colors focus:border-[#0C4A9F] focus:outline-none focus:ring-2 focus:ring-[#0C4A9F]/20";
 
 const AddStudent: React.FC = () => {
   const navigate = useNavigate();
@@ -127,6 +129,7 @@ const AddStudent: React.FC = () => {
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.currentTarget.value = "";
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
         // 5MB limit
@@ -263,89 +266,93 @@ const AddStudent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 px-4 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-4">
           <button
             onClick={() => navigate("/admin/students")}
-            className="flex items-center text-sm text-blue-600 hover:text-blue-800 transition-colors duration-200 font-medium"
+            className="flex items-center text-sm font-medium text-[#0C4A9F] transition-colors hover:text-[#0A2F66]"
           >
             <ArrowLeft className="h-4 w-4 mr-1" />
             Back to Students
           </button>
         </div>
-        <h1 className="mt-4 text-3xl font-bold text-gray-900 tracking-tight">
+        <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
           Add New Student
         </h1>
-        <p className="mt-2 text-base text-gray-600">
+        <p className="mt-2 text-sm leading-6 text-slate-600">
           Fill in the information below to add a new student to the system.
         </p>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="max-w-4xl mx-auto"
-      >
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+      <div>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-9">
           {/* Profile Picture */}
-          <div className="bg-white shadow-lg rounded-xl border border-gray-100 p-8 hover:shadow-xl transition-shadow duration-300">
-            <h3 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-              <div className="w-2 h-8 bg-gradient-to-b from-blue-500 to-indigo-600 rounded-full mr-3"></div>
-              Profile Picture
-            </h3>
-            <div className="flex items-center space-x-8">
-              <div className="relative">
+          <section className="border-b border-slate-200 pb-8">
+            <div className="mb-5">
+              <h2 className="text-base font-semibold text-slate-900">
+                Student photo
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Add a clear, square portrait if available. This is optional.
+              </p>
+            </div>
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <div className="relative h-28 w-28 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
                 {imagePreview ? (
-                  <div className="relative group">
-                    <img
-                      src={imagePreview}
-                      alt="Preview"
-                      className="h-32 w-32 rounded-full object-cover border-4 border-blue-100 shadow-lg group-hover:border-blue-200 transition-colors duration-200"
-                    />
-                    <button
-                      type="button"
-                      onClick={removeImage}
-                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-2 hover:bg-red-600 shadow-lg transform hover:scale-110 transition-all duration-200"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
+                  <img
+                    src={imagePreview}
+                    alt="Student profile preview"
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
-                  <div className="h-32 w-32 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center border-4 border-dashed border-gray-300 hover:border-blue-400 transition-colors duration-200">
-                    <Upload className="h-10 w-10 text-gray-400" />
+                  <div className="flex h-full flex-col items-center justify-center gap-2 text-slate-400">
+                    <UserRound className="h-8 w-8" />
+                    <span className="text-xs font-medium">No photo</span>
                   </div>
                 )}
               </div>
-              <div className="flex-1">
-                <label className="cursor-pointer inline-flex items-center px-6 py-3 border border-transparent text-sm font-medium rounded-lg text-white bg-[#0C4A9F] hover:bg-[#0A2F66] focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500 transform hover:scale-105 transition-all duration-200 shadow-lg">
-                  <Upload className="h-5 w-5 mr-2" />
-                  <span>Choose Profile Picture</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageChange}
-                    className="sr-only"
-                  />
-                </label>
-                <p className="mt-3 text-sm text-gray-500 font-medium">
-                  PNG, JPG up to 5MB
-                </p>
-                <p className="mt-1 text-xs text-gray-400">
-                  Recommended: 400x400 pixels
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus-within:outline-none focus-within:ring-2 focus-within:ring-[#0C4A9F]/30">
+                    <ImagePlus className="h-4 w-4" />
+                    {imagePreview ? "Replace photo" : "Choose photo"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="sr-only"
+                    />
+                  </label>
+                  {imagePreview && (
+                    <button
+                      type="button"
+                      onClick={removeImage}
+                      className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C4A9F]/30"
+                    >
+                      <X className="h-4 w-4" />
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <p className="mt-2 text-sm text-slate-500">
+                  Image file, maximum 5 MB. A square photo works best.
                 </p>
               </div>
             </div>
-          </div>
+          </section>
 
           {/* Basic Information */}
-          <div className="bg-white shadow-lg rounded-xl border border-gray-100 p-8 hover:shadow-xl transition-shadow duration-300">
-            <h3 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-              <div className="w-2 h-8 bg-gradient-to-b from-green-500 to-emerald-600 rounded-full mr-3"></div>
-              Basic Information
-            </h3>
+          <section className="space-y-6 border-b border-slate-200 pb-8">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">
+                Basic information
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Student identity, school placement, and home address.
+              </p>
+            </div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div className="group">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -354,7 +361,7 @@ const AddStudent: React.FC = () => {
                 <input
                   type="text"
                   {...register("firstName")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium"
+                  className={fieldClass}
                   placeholder="Enter first name"
                 />
                 {errors.firstName && (
@@ -371,7 +378,7 @@ const AddStudent: React.FC = () => {
                 <input
                   type="text"
                   {...register("lastName")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium"
+                  className={fieldClass}
                   placeholder="Enter last name"
                 />
                 {errors.lastName && (
@@ -388,7 +395,7 @@ const AddStudent: React.FC = () => {
                 <input
                   type="email"
                   {...register("email")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium"
+                  className={fieldClass}
                   placeholder="student@example.com"
                 />
                 {errors.email && (
@@ -405,7 +412,7 @@ const AddStudent: React.FC = () => {
                 <input
                   type="tel"
                   {...register("phone")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium"
+                  className={fieldClass}
                   placeholder="+234 xxx xxx xxxx"
                 />
                 {errors.phone && (
@@ -422,7 +429,7 @@ const AddStudent: React.FC = () => {
                 <input
                   type="date"
                   {...register("dateOfBirth")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium"
+                  className={fieldClass}
                 />
                 {errors.dateOfBirth && (
                   <p className="mt-2 text-sm text-red-600 font-medium">
@@ -437,7 +444,7 @@ const AddStudent: React.FC = () => {
                 </label>
                 <select
                   {...register("class")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium bg-white"
+                  className={fieldClass}
                 >
                   <option value="" className="text-gray-500">
                     Select a class
@@ -460,7 +467,7 @@ const AddStudent: React.FC = () => {
                 </label>
                 <select
                   {...register("gender")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium bg-white"
+                  className={fieldClass}
                 >
                   <option value="" className="text-gray-500">
                     Select gender
@@ -485,7 +492,7 @@ const AddStudent: React.FC = () => {
                 </label>
                 <select
                   {...register("bloodGroup")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium bg-white"
+                  className={fieldClass}
                 >
                   <option value="" className="text-gray-500">
                     Select blood group
@@ -509,7 +516,7 @@ const AddStudent: React.FC = () => {
                 </label>
                 <select
                   {...register("stateOfOrigin")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium bg-white"
+                  className={fieldClass}
                 >
                   <option value="" className="text-gray-500">
                     Select state of origin
@@ -533,7 +540,7 @@ const AddStudent: React.FC = () => {
                 </label>
                 <select
                   {...register("localGovernmentArea")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium bg-white"
+                  className={fieldClass}
                 >
                   <option value="" className="text-gray-500">
                     Select LGA
@@ -558,7 +565,7 @@ const AddStudent: React.FC = () => {
                 <input
                   type="text"
                   {...register("religion")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium"
+                  className={fieldClass}
                   placeholder="Enter religion"
                 />
                 {errors.religion && (
@@ -576,7 +583,7 @@ const AddStudent: React.FC = () => {
                   type="text"
                   {...register("nationality")}
                   defaultValue="Nigerian"
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium"
+                  className={fieldClass}
                   placeholder="Enter nationality"
                 />
                 {errors.nationality && (
@@ -587,10 +594,10 @@ const AddStudent: React.FC = () => {
               </div>
             </div>
 
-            <div className="mt-6 space-y-6">
-              <h4 className="text-lg font-semibold text-gray-800">
-                Address Information
-              </h4>
+            <div className="space-y-6 border-t border-slate-200 pt-6">
+              <h3 className="text-sm font-semibold text-slate-800">
+                Address information
+              </h3>
 
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div className="group">
@@ -600,7 +607,7 @@ const AddStudent: React.FC = () => {
                   <input
                     type="text"
                     {...register("street")}
-                    className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium"
+                    className={fieldClass}
                     placeholder="Enter street address"
                   />
                   {errors.street && (
@@ -617,7 +624,7 @@ const AddStudent: React.FC = () => {
                   <input
                     type="text"
                     {...register("city")}
-                    className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium"
+                    className={fieldClass}
                     placeholder="Enter city"
                   />
                   {errors.city && (
@@ -633,7 +640,7 @@ const AddStudent: React.FC = () => {
                   </label>
                   <select
                     {...register("state")}
-                    className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium bg-white"
+                    className={fieldClass}
                   >
                     <option value="" className="text-gray-500">
                       Select state
@@ -656,14 +663,18 @@ const AddStudent: React.FC = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </section>
 
           {/* Parent/Guardian Information */}
-          <div className="bg-white shadow-lg rounded-xl border border-gray-100 p-8 hover:shadow-xl transition-shadow duration-300">
-            <h3 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-              <div className="w-2 h-8 bg-gradient-to-b from-purple-500 to-violet-600 rounded-full mr-3"></div>
-              Parent/Guardian Information
-            </h3>
+          <section className="space-y-6 border-b border-slate-200 pb-8">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">
+                Parent/guardian information
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Add a contact email to give a parent access to the family portal.
+              </p>
+            </div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div className="group">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -672,7 +683,7 @@ const AddStudent: React.FC = () => {
                 <input
                   type="text"
                   {...register("parentName")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium"
+                  className={fieldClass}
                   placeholder="Enter parent/guardian name"
                 />
                 {errors.parentName && (
@@ -689,7 +700,7 @@ const AddStudent: React.FC = () => {
                 <input
                   type="tel"
                   {...register("parentPhone")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium"
+                  className={fieldClass}
                   placeholder="+234 xxx xxx xxxx"
                 />
                 {errors.parentPhone && (
@@ -706,7 +717,7 @@ const AddStudent: React.FC = () => {
                 <input
                   type="email"
                   {...register("parentEmail")}
-                  className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium"
+                  className={fieldClass}
                   placeholder="parent@example.com"
                 />
                 {errors.parentEmail && (
@@ -716,22 +727,26 @@ const AddStudent: React.FC = () => {
                 )}
               </div>
             </div>
-          </div>
+          </section>
 
           {/* Medical Information */}
-          <div className="bg-white shadow-lg rounded-xl border border-gray-100 p-8 hover:shadow-xl transition-shadow duration-300">
-            <h3 className="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-              <div className="w-2 h-8 bg-gradient-to-b from-red-500 to-pink-600 rounded-full mr-3"></div>
-              Additional Information
-            </h3>
-            <div className="group">
+          <section className="space-y-5 border-b border-slate-200 pb-8">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">
+                Additional information
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Share medical details the school should know.
+              </p>
+            </div>
+            <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
                 Medical Information & Allergies
               </label>
               <textarea
                 {...register("medicalInfo")}
                 rows={4}
-                className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 group-hover:border-gray-400 text-sm font-medium resize-none"
+                className={`${fieldClass} min-h-28 resize-y`}
                 placeholder="Any medical conditions, allergies, or special needs the school should be aware of..."
               />
               {errors.medicalInfo && (
@@ -740,32 +755,32 @@ const AddStudent: React.FC = () => {
                 </p>
               )}
             </div>
-          </div>
+          </section>
 
           {/* Submit Buttons */}
-          <div className="flex justify-end space-x-4 pt-6">
+          <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={() => navigate("/admin/students")}
-              className="px-6 py-3 border border-gray-300 rounded-lg shadow-sm text-sm font-semibold text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-all duration-200 transform hover:scale-105"
+              className="rounded-md border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C4A9F]/30"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center px-8 py-3 border border-transparent text-sm font-semibold rounded-lg shadow-lg text-white bg-[#0C4A9F] hover:bg-[#0A2F66] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none transform hover:scale-105 transition-all duration-200"
+              className="inline-flex items-center justify-center rounded-md bg-[#0C4A9F] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0A2F66] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C4A9F]/40 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? (
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
+                <div className="mr-3 h-5 w-5 animate-spin rounded-full border-b-2 border-white"></div>
               ) : (
-                <Save className="h-5 w-5 mr-3" />
+                <Save className="mr-2 h-4 w-4" />
               )}
               {loading ? "Adding Student..." : "Add Student"}
             </button>
           </div>
         </form>
-      </motion.div>
+      </div>
     </div>
   );
 };

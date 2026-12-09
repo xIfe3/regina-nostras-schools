@@ -14,6 +14,16 @@
     font-family: "Work Sans", sans-serif;
     font-optical-sizing: auto;
 }
+
+.sidebar-scrollbar-hidden {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.sidebar-scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+}
+
 /* Printable report sheet */
 @media print {
     @page {

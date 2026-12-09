@@ -20,7 +20,7 @@ import { useAuth } from "../../contexts/AuthContext";
 const ResetPassword: React.FC = () => {
   const { resetToken } = useParams<{ resetToken: string }>();
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { acceptSession } = useAuth();
 
   const [formData, setFormData] = useState({
     password: "",
@@ -130,11 +130,10 @@ const ResetPassword: React.FC = () => {
         confirmPassword: formData.confirmPassword,
       });
 
-      // Store the token and user data
-      if (response.data.token && response.data.user) {
-        localStorage.setItem("auth_token", response.data.token);
-        localStorage.setItem("user_data", JSON.stringify(response.data.user));
+      if (!response.data.token || !response.data.user) {
+        throw new Error("Password was reset, but the sign-in response was incomplete.");
       }
+      acceptSession(response.data.token, response.data.user);
 
       toast.success("Password reset successful! Redirecting to dashboard...");
 
@@ -144,6 +143,8 @@ const ResetPassword: React.FC = () => {
           navigate("/admin/dashboard");
         } else if (response.data.user?.role === "student") {
           navigate("/student/dashboard");
+        } else if (response.data.user?.role === "parent") {
+          navigate("/parent/dashboard");
         } else {
           navigate("/dashboard");
         }

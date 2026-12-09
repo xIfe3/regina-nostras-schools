@@ -2,38 +2,50 @@ import { Copyright } from "lucide-react";
 import { FaFacebook, FaInstagram, FaEnvelope, FaPhone } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
-const Listitem = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex items-center gap-2">{children}</div>
+const Listitem = ({
+  icon: Icon,
+  children,
+}: {
+  icon: React.ElementType;
+  children: React.ReactNode;
+}) => (
+  <li className="flex min-w-0 max-w-full items-start gap-2 sm:items-center">
+    <Icon className="mt-1 h-4 w-4 flex-shrink-0 sm:mt-0" />
+    <span className="min-w-0 break-words">{children}</span>
+  </li>
 );
 
 function Footer() {
   const getYear = new Date().getFullYear();
   return (
-    <footer className="py-12 bg-[url('/images/footer-bg.jpg')] relative bg-bottom">
-      <div className="w-full h-full absolute bg-black/50 top-0"></div>
+    <footer className="relative w-full overflow-x-hidden bg-[url('/images/footer-bg.jpg')] bg-cover bg-bottom py-10 sm:py-12">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-black/60"
+      ></div>
 
-      <div className="relative z-25 max-w-7xl mx-auto space-y-10">
-        <div className="p-5 flex items-center justify-center">
-          <h3 className="text-gray-300/50 text-6xl md:text-9xl font-bold">
+      <div className="relative z-10 mx-auto w-full max-w-7xl space-y-8 px-4 sm:space-y-10 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-center py-2">
+          <h3 className="break-words text-center text-4xl font-bold leading-tight text-gray-300/50 sm:text-6xl md:text-8xl lg:text-9xl">
             Regina Nostra
           </h3>
         </div>
 
-        <div className="flex md:flex-row flex-col justify-between">
-          <div className="space-y-3 w-full md:w-1/2 flex flex-col md:items-start items-center md:mb-0 mb-10">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
+          <div className="flex min-w-0 flex-col items-center space-y-3 md:items-start">
             <img
               src="/images/logo.png"
               alt="Regina Nostra Logo"
-              className="h-34 w-auto"
+              className="h-28 w-auto max-w-full object-contain sm:h-32"
             />
-            <h2 className="text-lg font-bold text-gray-100">
+            <h2 className="text-center text-lg font-bold text-gray-100 md:text-left">
               Inspirando Excellentiam
             </h2>
           </div>
 
-          <div className="w-full md:w-1/2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 font-medium text-gray-100">
+          <div className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-8 font-medium text-gray-100 lg:grid-cols-3 lg:gap-8">
             <div>
-              <ul className="space-y-3 md:text-start text-center">
+              <ul className="space-y-3">
                 <li>
                   <Link to="/about">About</Link>
                 </li>
@@ -53,7 +65,7 @@ function Footer() {
             </div>
 
             <div>
-              <ul className="space-y-3 md:text-start text-center">
+              <ul className="space-y-3">
                 <li>
                   <Link to="/privacy-policy">Privacy Policy</Link>
                 </li>
@@ -73,29 +85,29 @@ function Footer() {
             </div>
 
             <div>
-              <ul className="space-y-3 flex flex-col md:items-start items-center">
-                <Listitem>
-                  <FaInstagram /> reginanostraschools
+              <ul className="col-span-2 flex min-w-0 flex-col items-start space-y-3 lg:col-span-1">
+                <Listitem icon={FaInstagram}>
+                  reginanostraschools
                 </Listitem>
-                <Listitem>
-                  <FaFacebook /> Regina Nostra
+                <Listitem icon={FaFacebook}>
+                  Regina Nostra
                 </Listitem>
-                <Listitem>
-                  <FaEnvelope /> reginanostraschools@gmail.com
+                <Listitem icon={FaEnvelope}>
+                  reginanostraschools@gmail.com
                 </Listitem>
-                <Listitem>
-                  <FaPhone /> 07039265542, 09157736602
+                <Listitem icon={FaPhone}>
+                  07039265542, 09157736602
                 </Listitem>
               </ul>
             </div>
           </div>
         </div>
 
-        <div className="py-5">
-          <ul className="flex items-center justify-end md:space-x-8 md:flex-row flex-col space-x-0 text-gray-100 font-medium">
-            <li className="flex gap-1 items-center">
-              <Copyright size={20} />
-              {getYear} Regina Nostra Schools. All rights reserved
+        <div className="border-t border-white/20 pt-5">
+          <ul className="flex flex-col items-center gap-3 text-center text-sm font-medium text-gray-100 sm:flex-row sm:flex-wrap sm:justify-center md:justify-end">
+            <li className="flex max-w-full items-center justify-center gap-1">
+              <Copyright className="h-5 w-5 flex-shrink-0" />
+              <span>{getYear} Regina Nostra Schools. All rights reserved</span>
             </li>
             <li>
               <Link to="/privacy-policy">Privacy Policy</Link>

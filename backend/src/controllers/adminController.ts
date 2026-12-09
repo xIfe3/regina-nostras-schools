@@ -364,10 +364,13 @@ export const updateStudent = async (req: AuthRequest, res: Response) => {
 
     // Keep the parent portal link in sync with the parent/guardian email
     let parentAccount: ParentLinkResult | null = null;
+    let parentAccountError: string | null = null;
     try {
       parentAccount = await syncParentAccount(updatedStudent!);
     } catch (parentError) {
       console.error("Parent account sync error:", parentError);
+      parentAccountError =
+        "Student details were saved, but parent portal access could not be updated. Retry from Parent Portal Access.";
     }
 
     res.status(200).json({
@@ -375,6 +378,7 @@ export const updateStudent = async (req: AuthRequest, res: Response) => {
       message: "Student updated successfully",
       data: updatedStudent,
       parentAccount,
+      parentAccountError,
     });
   } catch (error) {
     console.error("Update student error:", error);

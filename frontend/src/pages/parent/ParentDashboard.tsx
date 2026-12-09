@@ -109,6 +109,7 @@ const ParentDashboard: React.FC = () => {
 
   return (
     <DashboardShell
+      portalType="parent"
       portalName="Parent Portal"
       sections={sections}
       userName={profile?.name || "Parent"}

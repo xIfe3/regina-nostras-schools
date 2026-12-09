@@ -116,6 +116,7 @@ const AdminDashboard: React.FC = () => {
 
   return (
     <DashboardShell
+      portalType="admin"
       portalName="Admin Portal"
       sections={sections}
       userName="Administrator"

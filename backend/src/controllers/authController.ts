@@ -261,10 +261,12 @@ export const forgotPassword = async (req: AuthRequest, res: Response) => {
     const resetToken = user.generatePasswordResetToken();
     await user.save({ validateBeforeSave: false });
 
-    // Create reset URL
-    const resetUrl = `${req.protocol}://${req.get(
-      "host"
-    )}/reset-password/${resetToken}`;
+    // Email links should point at the public frontend, not the API host.
+    const configuredFrontendUrl = process.env.FRONTEND_URL?.split(",")[0]?.trim();
+    const frontendUrl = (
+      configuredFrontendUrl || `${req.protocol}://${req.get("host")}`
+    ).replace(/\/+$/, "");
+    const resetUrl = `${frontendUrl}/reset-password/${resetToken}`;
 
     // For development, also include the reset URL in the response
     const isDevelopment = process.env.NODE_ENV === "development";

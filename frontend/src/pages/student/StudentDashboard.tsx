@@ -55,6 +55,7 @@ const StudentDashboard: React.FC = () => {
 
   return (
     <DashboardShell
+      portalType="student"
       portalName="Student Portal"
       sections={sections}
       userName={name}
